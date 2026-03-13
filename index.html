@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>TikTok Rewards</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Nunito:wght@600;700;800;900&display=swap');
+
+  :root {
+    --bg: #00c853;
+    --bg-light: #69f0ae;
+    --bg-dark: #009624;
+    --bar-bg: #1a1a2e;
+    --coin-orange: #ff9100;
+    --coin-dark: #e65100;
+    --btn-claim: #ff1744;
+    --btn-proceed: #2979ff;
+    --card-bg: rgba(255,255,255,0.95);
+    --congrats-bg: #40c4ff;
+    --congrats-dark: #0091ea;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    height: 100%;
+    font-family: 'Nunito', sans-serif;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ═══ MAIN APP ═══ */
+  .app {
+    width: 100%;
+    height: 100%;
+    max-width: 480px;
+    margin: 0 auto;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, var(--bg) 0%, var(--bg-dark) 100%);
+  }
+
+  /* ═══ TOP BAR ═══ */
+  .top-bar {
+    position: relative;
+    z-index: 50;
+    background: var(--bar-bg);
+    border-radius: 0 0 20px 20px;
+    padding: 16px 18px 14px;
+    box-shadow: 0 6px 30px rgba(0,0,0,0.3);
+  }
+
+  .bar-row-1 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+
+  .coin-label {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  .coins-visual {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .coin-dot {
+    width: 32px;
+    height: 32px;
+    background: radial-gradient(circle at 38% 35%, #ffe082, var(--coin-orange), var(--coin-dark));
+    border-radius: 50%;
+    box-shadow: 0 2px 8px rgba(255,145,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 14px;
+    color: #7a4100;
+    text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+    transition: transform 0.15s;
+  }
+
+  .coin-dot.pop {
+    animation: coinPop 0.25s ease;
+  }
+  @keyframes coinPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.3); }
+    100% { transform: scale(1); }
+  }
+
+  .claim-btn {
+    background: linear-gradient(135deg, var(--btn-claim), #d50000);
+    color: #fff;
+    border: none;
+    border-radius: 22px;
+    padding: 10px 22px;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 3px 16px rgba(255,23,68,0.5);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .claim-btn:active { transform: scale(0.94); }
+  .claim-btn:hover { box-shadow: 0 5px 24px rgba(255,23,68,0.7); }
+
+  .bar-row-2 {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .live-tag {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.7);
+  }
+
+  .live-dot {
+    width: 8px;
+    height: 8px;
+    background: #ff1744;
+    border-radius: 50%;
+    animation: liveBlink 1.2s ease-in-out infinite;
+  }
+  @keyframes liveBlink {
+    0%,100% { opacity:1; }
+    50% { opacity:0.3; }
+  }
+
+  .rewards-count {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--coin-orange);
+    text-shadow: 0 0 18px rgba(255,145,0,0.6), 0 2px 4px rgba(0,0,0,0.3);
+    line-height: 1;
+    min-width: 80px;
+    text-align: center;
+    transition: transform 0.12s;
+  }
+
+  .rewards-count.bump {
+    animation: countBump 0.2s ease;
+  }
+  @keyframes countBump {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.18); color: #fff; text-shadow: 0 0 28px rgba(255,145,0,0.9); }
+    100% { transform: scale(1); }
+  }
+
+  .timer-text {
+    font-size: 12px;
+    color: rgba(255,255,255,0.45);
+    font-weight: 700;
+  }
+
+  /* ═══ GAME AREA ═══ */
+  .game-area {
+    flex: 1;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding-top: 120px;
+    z-index: 10;
+  }
+
+  .tap-hint {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 18px;
+    color: rgba(255,255,255,0.8);
+    font-weight: 500;
+    margin-bottom: 30px;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+
+  /* Gift box */
+  .gift-wrap {
+    position: relative;
+    cursor: pointer;
+    transition: transform 0.08s;
+    z-index: 15;
+  }
+  .gift-wrap:active { transform: scale(0.88); }
+  .gift-wrap.bounce { animation: giftBounce 0.25s ease; }
+  @keyframes giftBounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(0.85); }
+    65% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+
+  .gift-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(255,255,255,0.25) 0%, transparent 70%);
+    animation: glowPulse 2s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes glowPulse {
+    0%,100% { opacity:0.5; transform: translate(-50%,-50%) scale(1); }
+    50% { opacity:1; transform: translate(-50%,-50%) scale(1.15); }
+  }
+
+  .gift-box {
+    width: 120px;
+    height: 110px;
+    position: relative;
+  }
+
+  .gift-body {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100px;
+    height: 65px;
+    background: linear-gradient(180deg, #ff7043, #e64a19);
+    border-radius: 8px;
+    box-shadow: 0 6px 24px rgba(230,74,25,0.5);
+  }
+  .gift-body::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 20px;
+    height: 100%;
+    background: linear-gradient(180deg, #ffd54f, #ffb300);
+  }
+  .gift-body::after {
+    content: '';
+    position: absolute;
+    top: 50%; left: 0;
+    transform: translateY(-50%);
+    width: 100%;
+    height: 16px;
+    background: linear-gradient(180deg, #ffd54f, #ffb300);
+  }
+
+  .gift-lid {
+    position: absolute;
+    bottom: 55px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 112px;
+    height: 30px;
+    background: linear-gradient(180deg, #ff8a65, #ff7043);
+    border-radius: 6px 6px 2px 2px;
+    box-shadow: 0 -2px 12px rgba(255,112,67,0.3);
+    animation: lidWobble 3s ease-in-out infinite;
+  }
+  @keyframes lidWobble {
+    0%,100% { transform: translateX(-50%) rotate(0) translateY(0); }
+    50% { transform: translateX(-50%) rotate(-2deg) translateY(-4px); }
+  }
+  .gift-lid::before {
+    content: '';
+    position: absolute;
+    top: -14px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 30px;
+    height: 22px;
+    background: radial-gradient(ellipse, #ffd54f 60%, #ffb300 100%);
+    border-radius: 50% 50% 30% 30%;
+  }
+
+  /* Floating coin for tapping area */
+  .float-coin {
+    position: absolute;
+    width: 44px;
+    height: 44px;
+    background: radial-gradient(circle at 38% 35%, #ffe082, var(--coin-orange), var(--coin-dark));
+    border-radius: 50%;
+    box-shadow: 0 4px 16px rgba(255,145,0,0.6);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 20px;
+    color: #7a4100;
+    bottom: 25%;
+    right: 18%;
+    z-index: 14;
+    animation: floatBob 3s ease-in-out infinite;
+    pointer-events: none;
+  }
+  @keyframes floatBob {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-14px); }
+  }
+
+  /* Flying coins on tap */
+  .fly-coin {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle at 38% 35%, #ffe082, var(--coin-orange));
+    pointer-events: none;
+    z-index: 20;
+    box-shadow: 0 0 8px rgba(255,145,0,0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    color: #7a4100;
+  }
+
+  .plus-num {
+    position: absolute;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 28px;
+    font-weight: 700;
+    color: #fff;
+    text-shadow: 0 2px 8px rgba(0,0,0,0.25), 0 0 20px rgba(255,255,255,0.3);
+    pointer-events: none;
+    z-index: 25;
+    animation: numFloat 0.9s ease-out forwards;
+  }
+  @keyframes numFloat {
+    0% { opacity:1; transform: translateY(0) scale(1); }
+    70% { opacity:1; }
+    100% { opacity:0; transform: translateY(-90px) scale(1.4); }
+  }
+
+  /* Ambient sparkles */
+  .sparkle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: rgba(255,255,255,0.7);
+    border-radius: 50%;
+    pointer-events: none;
+    animation: sparkAnim 1.5s ease-out forwards;
+    z-index: 5;
+  }
+  @keyframes sparkAnim {
+    0% { opacity:0; transform: scale(0); }
+    30% { opacity:1; transform: scale(1); }
+    100% { opacity:0; transform: scale(0) translateY(-30px); }
+  }
+
+  .branding {
+    position: absolute;
+    bottom: 20px;
+    left: 0; right: 0;
+    text-align: center;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    color: rgba(255,255,255,0.2);
+    text-transform: uppercase;
+    z-index: 8;
+  }
+
+  /* ═══ CLAIM SCREEN ═══ */
+  .overlay {
+    position: absolute;
+    inset: 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.35s;
+  }
+  .overlay.show { opacity: 1; pointer-events: all; }
+
+  .claim-screen {
+    background: linear-gradient(180deg, #29b6f6, #0288d1);
+    align-items: center;
+    padding-top: 130px;
+  }
+
+  .claim-card {
+    background: var(--card-bg);
+    border-radius: 20px;
+    padding: 34px 28px 30px;
+    width: 88%;
+    max-width: 360px;
+    box-shadow: 0 12px 50px rgba(0,0,0,0.15);
+    text-align: center;
+    transform: translateY(30px);
+    transition: transform 0.4s cubic-bezier(0.175,0.885,0.32,1.275);
+  }
+  .overlay.show .claim-card { transform: translateY(0); }
+
+  .claim-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #1a1a2e;
+    margin-bottom: 8px;
+  }
+
+  .claim-sub {
+    font-size: 13px;
+    color: #888;
+    font-weight: 600;
+    margin-bottom: 22px;
+    line-height: 1.4;
+  }
+
+  .claim-input {
+    width: 100%;
+    padding: 14px 18px;
+    border: 2px solid #e0e0e0;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: #333;
+    outline: none;
+    margin-bottom: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    background: #fafafa;
+  }
+  .claim-input::placeholder { color: #bbb; }
+  .claim-input:focus {
+    border-color: var(--btn-proceed);
+    box-shadow: 0 0 0 3px rgba(41,121,255,0.15);
+    background: #fff;
+  }
+
+  .proceed-btn {
+    width: 100%;
+    padding: 15px;
+    background: linear-gradient(135deg, #42a5f5, var(--btn-proceed));
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 20px rgba(41,121,255,0.4);
+    transition: transform 0.12s, box-shadow 0.12s;
+  }
+  .proceed-btn:active { transform: scale(0.96); }
+  .proceed-btn:hover { box-shadow: 0 6px 28px rgba(41,121,255,0.6); }
+
+  /* ═══ CONGRATS SCREEN ═══ */
+  .congrats-screen {
+    background: linear-gradient(180deg, var(--congrats-bg), var(--congrats-dark));
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 40px 30px;
+  }
+
+  .congrats-title {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 36px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 14px;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.1);
+  }
+
+  .congrats-sub {
+    font-size: 15px;
+    color: rgba(255,255,255,0.75);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .congrats-user {
+    font-family: 'Fredoka', sans-serif;
+    font-size: 22px;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 30px;
+  }
+
+  .play-again-btn {
+    padding: 14px 48px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 16px;
+    color: #fff;
+    font-family: 'Fredoka', sans-serif;
+    font-size: 17px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .play-again-btn:hover {
+    background: rgba(255,255,255,0.3);
+    border-color: rgba(255,255,255,0.6);
+  }
+  .play-again-btn:active { transform: scale(0.95); }
+
+  /* Confetti */
+  .confetti {
+    position: absolute;
+    pointer-events: none;
+    z-index: 90;
+    animation: confFall linear forwards;
+  }
+  @keyframes confFall {
+    0% { transform: translateY(0) rotate(0deg); opacity:1; }
+    80% { opacity:1; }
+    100% { transform: translateY(500px) rotate(720deg); opacity:0; }
+  }
+
+  /* Ambient floating coins */
+  .amb-coin {
+    position: absolute;
+    background: radial-gradient(circle at 38% 35%, #ffe082, var(--coin-orange));
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    animation: ambFloat linear infinite;
+  }
+  @keyframes ambFloat {
+    0% { transform: translateY(0) rotate(0); opacity:0; }
+    10% { opacity:0.4; }
+    90% { opacity:0.2; }
+    100% { transform: translateY(-600px) rotate(360deg); opacity:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- TOP BAR -->
+  <div class="top-bar">
+    <div class="bar-row-1">
+      <div>
+        <div class="coin-label">Coins</div>
+        <div class="coins-visual" id="coinsVisual"></div>
+      </div>
+      <button class="claim-btn" id="claimBtn">Claim ➜</button>
+    </div>
+    <div class="bar-row-2">
+      <div class="live-tag">
+        <div class="live-dot"></div>
+        <span>LIVE rewards</span>
+      </div>
+      <div class="rewards-count" id="rewardsCount">0</div>
+      <div class="timer-text">Expires</div>
+    </div>
+  </div>
+
+  <!-- GAME AREA -->
+  <div class="game-area" id="gameArea">
+    <p class="tap-hint">Tap the gift to collect coins!</p>
+
+    <div class="gift-wrap" id="giftWrap">
+      <div class="gift-glow"></div>
+      <div class="gift-box">
+        <div class="gift-lid"></div>
+        <div class="gift-body"></div>
+      </div>
+    </div>
+
+    <div class="float-coin">$</div>
+
+    <div class="branding">tiktok rewards</div>
+  </div>
+
+  <!-- CLAIM OVERLAY -->
+  <div class="overlay claim-screen" id="claimOverlay">
+    <div class="claim-card">
+      <div class="claim-title">Enter Username</div>
+      <div class="claim-sub">Enter your TikTok username to withdraw your coins</div>
+      <input class="claim-input" id="usernameInput" type="text" placeholder="@your_tiktok_username" autocomplete="off" spellcheck="false">
+      <button class="proceed-btn" id="proceedBtn">Proceed</button>
+    </div>
+  </div>
+
+  <!-- CONGRATS OVERLAY -->
+  <div class="overlay congrats-screen" id="congratsOverlay">
+    <div class="congrats-title">Congratulations!</div>
+    <div class="congrats-sub">Coins added for</div>
+    <div class="congrats-user" id="congratsUser">@username</div>
+    <button class="play-again-btn" id="playAgainBtn">Play Again</button>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  let coins = 0;
+  let coinDots = 0;
+  const MAX_DOTS = 8;
+  const app = document.getElementById('app');
+  const gameArea = document.getElementById('gameArea');
+  const coinsVisual = document.getElementById('coinsVisual');
+  const rewardsCount = document.getElementById('rewardsCount');
+  const giftWrap = document.getElementById('giftWrap');
+
+  const claimBtn = document.getElementById('claimBtn');
+  const claimOverlay = document.getElementById('claimOverlay');
+  const usernameInput = document.getElementById('usernameInput');
+  const proceedBtn = document.getElementById('proceedBtn');
+
+  const congratsOverlay = document.getElementById('congratsOverlay');
+  const congratsUser = document.getElementById('congratsUser');
+  const playAgainBtn = document.getElementById('playAgainBtn');
+
+  // Add a coin dot to the visual bar
+  function addCoinDot() {
+    if (coinDots >= MAX_DOTS) return;
+    const d = document.createElement('div');
+    d.className = 'coin-dot';
+    d.textContent = '$';
+    d.style.animation = 'coinPop 0.25s ease';
+    coinsVisual.appendChild(d);
+    coinDots++;
+  }
+
+  function updateRewards(val) {
+    coins = val;
+    rewardsCount.textContent = coins.toLocaleString();
+    rewardsCount.classList.remove('bump');
+    void rewardsCount.offsetWidth;
+    rewardsCount.classList.add('bump');
+  }
+
+  // Spawn flying coin
+  function spawnFlyCoin(ox, oy) {
+    const c = document.createElement('div');
+    c.className = 'fly-coin';
+    const sz = 14 + Math.random() * 14;
+    c.style.width = sz + 'px';
+    c.style.height = sz + 'px';
+    c.style.left = ox + 'px';
+    c.style.top = oy + 'px';
+    c.style.fontSize = (sz * 0.45) + 'px';
+    c.textContent = '$';
+
+    const angle = Math.random() * Math.PI * 2;
+    const dist = 50 + Math.random() * 130;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist - 30;
+    const dur = 350 + Math.random() * 350;
+
+    gameArea.appendChild(c);
+    c.animate([
+      { transform: 'translate(0,0) scale(1) rotate(0deg)', opacity: 1 },
+      { transform: `translate(${dx}px,${dy}px) scale(0.3) rotate(${200+Math.random()*360}deg)`, opacity: 0 }
+    ], { duration: dur, easing: 'cubic-bezier(0.25,0.46,0.45,0.94)', fill: 'forwards' });
+    setTimeout(() => c.remove(), dur);
+  }
+
+  // +N text
+  function spawnPlus(x, y, n) {
+    const el = document.createElement('div');
+    el.className = 'plus-num';
+    el.textContent = '+' + n;
+    el.style.left = (x - 16) + 'px';
+    el.style.top = (y - 24) + 'px';
+    gameArea.appendChild(el);
+    setTimeout(() => el.remove(), 900);
+  }
+
+  // Gift tap
+  giftWrap.addEventListener('click', () => {
+    const rect = giftWrap.getBoundingClientRect();
+    const ar = gameArea.getBoundingClientRect();
+    const cx = rect.left + rect.width/2 - ar.left;
+    const cy = rect.top + rect.height/2 - ar.top;
+
+    giftWrap.classList.remove('bounce');
+    void giftWrap.offsetWidth;
+    giftWrap.classList.add('bounce');
+
+    // Spawn coins
+    const num = 5 + Math.floor(Math.random() * 7);
+    for (let i = 0; i < num; i++) {
+      setTimeout(() => spawnFlyCoin(cx - 10, cy - 10), i * 28);
+    }
+
+    // Points — changed amounts: 8-30 per tap
+    const gained = 8 + Math.floor(Math.random() * 23);
+    spawnPlus(cx, cy, gained);
+    updateRewards(coins + gained);
+
+    // Add coin dot
+    if (Math.random() > 0.4) addCoinDot();
+  });
+
+  // Ambient coins
+  function spawnAmbient() {
+    const c = document.createElement('div');
+    c.className = 'amb-coin';
+    const sz = 8 + Math.random() * 14;
+    c.style.width = sz + 'px';
+    c.style.height = sz + 'px';
+    c.style.left = Math.random() * 100 + '%';
+    c.style.bottom = '-20px';
+    c.style.animationDuration = (4 + Math.random() * 5) + 's';
+    c.style.animationDelay = Math.random() * 2 + 's';
+    gameArea.appendChild(c);
+    setTimeout(() => c.remove(), 11000);
+  }
+  setInterval(spawnAmbient, 700);
+
+  // Sparkles
+  function spawnSparkle() {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = (20 + Math.random() * 70) + '%';
+    const sz = 2 + Math.random() * 4;
+    s.style.width = sz + 'px';
+    s.style.height = sz + 'px';
+    gameArea.appendChild(s);
+    setTimeout(() => s.remove(), 1600);
+  }
+  setInterval(spawnSparkle, 400);
+
+  // ═══ CLAIM ═══
+  claimBtn.addEventListener('click', () => {
+    usernameInput.value = '';
+    claimOverlay.classList.add('show');
+  });
+
+  proceedBtn.addEventListener('click', () => {
+    const u = usernameInput.value.trim();
+    if (!u) {
+      usernameInput.style.borderColor = '#ff1744';
+      usernameInput.animate([
+        { transform: 'translateX(-6px)' },
+        { transform: 'translateX(6px)' },
+        { transform: 'translateX(-4px)' },
+        { transform: 'translateX(4px)' },
+        { transform: 'translateX(0)' },
+      ], { duration: 280 });
+      return;
+    }
+    usernameInput.style.borderColor = '#e0e0e0';
+
+    claimOverlay.classList.remove('show');
+    congratsUser.textContent = '@' + u.replace(/^@/, '');
+
+    setTimeout(() => {
+      congratsOverlay.classList.add('show');
+      launchConfetti();
+    }, 250);
+  });
+
+  // ═══ CONGRATS ═══
+  playAgainBtn.addEventListener('click', () => {
+    congratsOverlay.classList.remove('show');
+    coins = 0;
+    coinDots = 0;
+    rewardsCount.textContent = '0';
+    coinsVisual.innerHTML = '';
+  });
+
+  function launchConfetti() {
+    const colors = ['#ff1744','#ff9100','#00e676','#00b0ff','#d500f9','#ffea00','#fff','#ff6d00'];
+    for (let i = 0; i < 50; i++) {
+      setTimeout(() => {
+        const p = document.createElement('div');
+        p.className = 'confetti';
+        p.style.left = Math.random() * 100 + '%';
+        p.style.top = '-10px';
+        p.style.background = colors[Math.floor(Math.random() * colors.length)];
+        const sz = 4 + Math.random() * 8;
+        p.style.width = sz + 'px';
+        p.style.height = sz + 'px';
+        p.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        p.style.animationDuration = (2 + Math.random() * 3) + 's';
+        app.appendChild(p);
+        setTimeout(() => p.remove(), 5500);
+      }, i * 35);
+    }
+  }
+
+  // Start with some coins
+  setTimeout(() => { updateRewards(15); addCoinDot(); }, 400);
+  setTimeout(() => addCoinDot(), 900);
+
+  // Auto earn slowly
+  setInterval(() => {
+    if (coins < 99999 && !congratsOverlay.classList.contains('show') && !claimOverlay.classList.contains('show')) {
+      updateRewards(coins + 1);
+    }
+  }, 1200);
+})();
+</script>
+</body>
+</html>
